@@ -1,6 +1,6 @@
 import {
   CopilotRuntime,
-  createCopilotEndpoint,
+  createCopilotEndpointSingleRoute,
   InMemoryAgentRunner,
 } from "@copilotkit/runtime/v2";
 import { MastraAgent } from "@ag-ui/mastra";
@@ -13,7 +13,8 @@ const runtime = new CopilotRuntime({
   runner: new InMemoryAgentRunner(),
 });
 
-const app = createCopilotEndpoint({
+// react-core 1.55.2 使用旧单端点协议（POST /api/copilotkit），需用 createCopilotEndpointSingleRoute
+const app = createCopilotEndpointSingleRoute({
   runtime,
   basePath: "/api/copilotkit",
 });

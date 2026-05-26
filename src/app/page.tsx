@@ -8,9 +8,11 @@ import {
   useAgent,
   useFrontendTool,
   useHumanInTheLoop,
+  useConfigureSuggestions,
   CopilotSidebar,
 } from "@copilotkit/react-core/v2";
 import { useState } from "react";
+import { z } from "zod";
 
 export default function CopilotKitPage() {
   const [themeColor, setThemeColor] = useState("#6366f1");
@@ -18,16 +20,20 @@ export default function CopilotKitPage() {
   // 🪁 Frontend Actions: https://docs.copilotkit.ai/mastra/frontend-actions
   useFrontendTool({
     name: "setThemeColor",
-    parameters: [
-      {
-        name: "themeColor",
-        description: "The theme color to set. Make sure to pick nice colors.",
-        required: true,
-      },
-    ],
-    handler({ themeColor }) {
+    parameters: z.object({
+      themeColor: z.string().describe("The theme color to set. Make sure to pick nice colors."),
+    }),
+    async handler({ themeColor }) {
       setThemeColor(themeColor);
     },
+    render: ({ args, status }) => (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 8, background: "#f5f5f5" }}>
+        <div style={{ width: 20, height: 20, borderRadius: 4, background: args.themeColor ?? "#ccc" }} />
+        <span style={{ fontSize: 13 }}>
+          {status === "complete" ? `主题已设置为 ${args.themeColor}` : `正在设置主题色…`}
+        </span>
+      </div>
+    ),
   });
 
   return (
@@ -37,66 +43,33 @@ export default function CopilotKitPage() {
       }
     >
       <CopilotSidebar
-        disableSystemMessage={true}
-        clickOutsideToClose={false}
         labels={{
-          title: "Popup Assistant",
-          initial: "👋 Hi, there! You're chatting with an agent.",
+          modalHeaderTitle: "Popup Assistant",
+          welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
         }}
-        suggestions={[
-          {
-            title: "Generative UI",
-            message: "Get the weather in San Francisco.",
-          },
-          {
-            title: "Frontend Tools",
-            message: "Set the theme to green.",
-          },
-          {
-            title: "Human In the Loop",
-            message: "Please go to the moon.",
-          },
-          {
-            title: "Write Agent State",
-            message: "Add a proverb about AI.",
-          },
-          {
-            title: "Update Agent State",
-            message:
-              "Please remove 1 random proverb from the list if there are any.",
-          },
-          {
-            title: "Read Agent State",
-            message: "What are the proverbs?",
-          },
-        ]}
-      >
-        <YourMainContent themeColor={themeColor} />
-      </CopilotSidebar>
+      />
+      <YourMainContent themeColor={themeColor} />
     </main>
   );
 }
 
 function YourMainContent({ themeColor }: { themeColor: string }) {
   // 🪁 Shared State: https://docs.copilotkit.ai/mastra/shared-state/in-app-agent-read
-  const { state, setState } = useAgent<AgentState>({
-    name: "weatherAgent",
-    initialState: {
-      proverbs: [
-        "CopilotKit may be new, but its the best thing since sliced bread.",
-      ],
-    },
-  });
+  const { agent } = useAgent({ agentId: "weatherAgent" });
+  const state = (agent.state as AgentState) ?? { proverbs: [] };
+  const setState = (newState: AgentState) => agent.setState(newState);
 
   //🪁 Generative UI: https://docs.copilotkit.ai/mastra/generative-ui/tool-based
   useFrontendTool(
     {
       name: "weatherTool",
       description: "Get the weather for a given location.",
-      available: "disabled",
-      parameters: [{ name: "location", type: "string", required: true }],
+      available: false,
+      parameters: z.object({
+        location: z.string().describe("City name"),
+      }),
       render: ({ args }) => {
-        return <WeatherCard location={args.location} themeColor={themeColor} />;
+        return <WeatherCard location={args.location ?? ""} themeColor={themeColor} />;
       },
     },
     [themeColor],
@@ -115,6 +88,18 @@ function YourMainContent({ themeColor }: { themeColor: string }) {
     },
     [themeColor],
   );
+
+  // 🪁 Suggestions
+  useConfigureSuggestions({
+    available: "before-first-message",
+    suggestions: [
+      { title: "Generative UI", message: "Get the weather in San Francisco." },
+      { title: "Frontend Tools", message: "Set the theme to green." },
+      { title: "Human In the Loop", message: "Please go to the moon." },
+      { title: "Write Agent State", message: "Add a proverb about AI." },
+      { title: "Read Agent State", message: "What are the proverbs?" },
+    ],
+  });
 
   return (
     <div
