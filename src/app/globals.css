@@ -29,3 +29,14 @@ body,
 html {
   height: 100%;
 }
+
+/* TODO: CopilotPopup 关闭时很卡顿 */
+/* [data-copilotkit] [data-state] {
+  will-change: transform, opacity;
+} */
+/* [data-copilotkit] [data-state="closed"] {
+  animation: none !important;
+} */
+/* [data-copilotkit] {
+  --cpk-default-transition-duration: 0.25s;
+} */

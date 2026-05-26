@@ -10,6 +10,7 @@ import {
   useHumanInTheLoop,
   useConfigureSuggestions,
   CopilotSidebar,
+  CopilotPopup
 } from "@copilotkit/react-core/v2";
 import { useState } from "react";
 import { z } from "zod";
@@ -42,7 +43,13 @@ export default function CopilotKitPage() {
         { "--copilot-kit-primary-color": themeColor } as React.CSSProperties
       }
     >
-      <CopilotSidebar
+      {/* <CopilotSidebar
+        labels={{
+          modalHeaderTitle: "Popup Assistant",
+          welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
+        }}
+      /> */}
+      <CopilotPopup
         labels={{
           modalHeaderTitle: "Popup Assistant",
           welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
