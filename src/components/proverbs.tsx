@@ -6,6 +6,7 @@ export interface ProverbsCardProps {
 }
 
 export function ProverbsCard({ state, setState }: ProverbsCardProps) {
+  console.log("state", state);
   return (
     <div className="bg-white/20 backdrop-blur-md p-8 rounded-2xl shadow-xl max-w-2xl w-full">
       <h1 className="text-4xl font-bold text-white mb-2 text-center">

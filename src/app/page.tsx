@@ -9,6 +9,7 @@ import {
   useFrontendTool,
   useHumanInTheLoop,
   useConfigureSuggestions,
+  CopilotChat,
   CopilotSidebar,
   CopilotPopup
 } from "@copilotkit/react-core/v2";
@@ -43,18 +44,24 @@ export default function CopilotKitPage() {
         { "--copilot-kit-primary-color": themeColor } as React.CSSProperties
       }
     >
-      {/* <CopilotSidebar
+      {/* <CopilotChat
         labels={{
           modalHeaderTitle: "Popup Assistant",
           welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
         }}
       /> */}
-      <CopilotPopup
+      <CopilotSidebar
         labels={{
           modalHeaderTitle: "Popup Assistant",
           welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
         }}
       />
+      {/* <CopilotPopup
+        labels={{
+          modalHeaderTitle: "Popup Assistant",
+          welcomeMessageText: "👋 Hi, there! You're chatting with an agent.",
+        }}
+      /> */}
       <YourMainContent themeColor={themeColor} />
     </main>
   );
